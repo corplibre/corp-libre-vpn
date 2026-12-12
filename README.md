@@ -4,7 +4,7 @@
 
 It stands on two pillars:
 
-- **MDM support.** Connections, certificates and policy are delivered as managed configurations. Working today with WireGuard.
+- **MDM support.** Connections, certificates and policy are delivered as managed configurations. Working today with WireGuard. This also makes it an ordinary company VPN client: distribute it from your MDM to your staff, with no RCS or other platform of ours needed.
 - **IKEv2 support.** The way phones reach a carrier's network, with the device authenticated by certificate. In development; not in this repository yet.
 
 Where this is heading: in a world after 5G, making a phone call, or running your own, should be something much closer to hand.
@@ -13,7 +13,7 @@ Where this is heading: in a world after 5G, making a phone call, or running your
 
 | You are | What you get |
 |---|---|
-| **An administrator** | Push one configuration from your MDM and set the app as the always-on VPN. You decide which apps and destinations use the tunnel, and whether people may change anything. |
+| **An administrator** | Use it as your company's VPN client. Push one configuration from your MDM and set the app as the always-on VPN. You decide which apps and destinations use the tunnel, and whether people may change anything. |
 | **The person using the device** | Nothing to type. The connection is there when your phone app needs it, and only the apps your organization chose go through it. |
 | **A developer** | A tunnel library with no UI dependency to embed in your own app, and an engine interface for adding protocols. Permissive licenses only. |
 
