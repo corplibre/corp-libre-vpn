@@ -40,7 +40,7 @@ app (Expo UI)
 
 ## Access with subscriber authentication (decided 2026-12-12, not implemented)
 
-Libre Corp VPN is also meant as an access entry where bringing the tunnel up authenticates the subscriber:
+Corp Libre VPN is also meant as an access entry where bringing the tunnel up authenticates the subscriber:
 
 - the app speaks **IKEv2 with EAP**; the gateway delegates authentication to **RADIUS**, which checks
   the subscriber in the HSS, so that Wi-Fi admission, the tunnel and IMS share one identity;
