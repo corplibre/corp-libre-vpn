@@ -70,5 +70,21 @@ const locale = Intl.DateTimeFormat().resolvedOptions().locale;
 
 export const messages = locale.startsWith('ja') ? ja : en;
 
-/** Error codes are shown as is, so that they can be reported to the administrator. */
-export const describe = (code: string) => `${messages.problem} (${code})`;
+const reasons: Record<string, string> = locale.startsWith('ja')
+  ? {
+      registration_unreachable: '登録サーバーに届きません。社内の Wi-Fi につないで追加してください。',
+      not_authenticated: '加入者番号かパスワードが違います。',
+      hss_unavailable: '認証サーバーに問い合わせできません。少し待って試してください。',
+      bad_request: '入力した内容を確認してください。',
+      allowed_apps_not_installed: '対象のアプリ（Libre Corp）が入っていないため接続できません。',
+    }
+  : {
+      registration_unreachable: 'The registration server cannot be reached. Add it on the office Wi-Fi.',
+      not_authenticated: 'Wrong subscriber number or password.',
+      hss_unavailable: 'The authentication server is not answering. Try again shortly.',
+      bad_request: 'Check what you entered.',
+      allowed_apps_not_installed: 'Libre Corp, the only app allowed through, is not installed.',
+    };
+
+/** The code stays visible, so that it can be reported to the administrator. */
+export const describe = (code: string) => `${reasons[code] ?? messages.problem} (${code})`;

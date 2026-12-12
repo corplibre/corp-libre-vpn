@@ -130,6 +130,7 @@ export default function App() {
 
       {status.allowUserProfiles && signingIn && (
         <AddSubscriber
+          error={status.error ? describe(status.error) : null}
           onCancel={() => setSigningIn(false)}
           onAdd={(server, subscriber, password) =>
             LibreTunnel.addSubscriber(server, subscriber, password).then((next) => {

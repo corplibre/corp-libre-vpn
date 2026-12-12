@@ -11,6 +11,7 @@ const half = (value: string) => value.normalize('NFKC').trim();
 export function AddSubscriber(props: {
   onAdd: (server: string, subscriber: string, password: string) => void;
   onCancel: () => void;
+  error: string | null;
 }) {
   const [server, setServer] = useState('192.168.210.178:51822');
   const [subscriber, setSubscriber] = useState('');
@@ -37,6 +38,7 @@ export function AddSubscriber(props: {
           />
         </View>
       ))}
+      {props.error && <Text style={styles.error}>{props.error}</Text>}
       <View style={styles.actions}>
         <Button label={m.save} onPress={() => props.onAdd(half(server), half(subscriber), half(password))} />
         <Button label={m.cancel} onPress={props.onCancel} />
@@ -49,5 +51,6 @@ const styles = StyleSheet.create({
   form: { gap: 8, borderTopWidth: 1, borderColor: '#ddd', paddingTop: 12 },
   label: { color: '#555' },
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  error: { color: '#a33' },
   actions: { flexDirection: 'row', gap: 8 },
 });
