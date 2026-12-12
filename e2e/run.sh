@@ -35,7 +35,7 @@ interface_down() { ! interface_up; }
 unreachable() { interface_up && [ -z "$(seen_as)" ]; }
 screen() { a shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; a shell cat /sdcard/ui.xml; }
 shows() { screen | grep -q "text=\"$1\""; }
-hides() { local s; s=$(screen); grep -q 'Libre Corp VPN' <<<"$s" && ! grep -q "text=\"$1\"" <<<"$s"; }
+hides() { local s; s=$(screen); grep -q 'Corp Libre VPN' <<<"$s" && ! grep -q "text=\"$1\"" <<<"$s"; }
 tap() {
     local xy
     xy=$(screen | tr '>' '\n' | sed -n "s/.*text=\"$1\".*bounds=\"\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]\".*/\1 \2 \3 \4/p" | head -1)

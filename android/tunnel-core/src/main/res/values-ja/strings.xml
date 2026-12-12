@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="libre_vpn_channel">VPN の状態</string>
-    <string name="libre_vpn_notification">Libre Corp VPN が VPN を管理しています</string>
+    <string name="libre_vpn_notification">Corp Libre VPN が VPN を管理しています</string>
     <string name="mc_tunnels_title">VPN 接続先</string>
     <string name="mc_tunnels_description">この端末に配る接続先の一覧。</string>
     <string name="mc_tunnel_title">接続先</string>
