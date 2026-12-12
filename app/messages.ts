@@ -13,6 +13,8 @@ const en = {
   add: 'Add connection',
   more: 'More',
   about: 'About Libre Corp',
+  signIn: 'Add as a subscriber',
+  subscriber: { server: 'Registration server', id: 'Subscriber number', password: 'Password' },
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -45,6 +47,8 @@ const ja: typeof en = {
   add: '接続を追加',
   more: 'その他',
   about: 'Libre Corp について',
+  signIn: '加入者として追加（認証）',
+  subscriber: { server: '登録サーバー', id: '加入者番号', password: 'パスワード' },
   save: '保存',
   cancel: 'キャンセル',
   fields: {
