@@ -1,6 +1,6 @@
 # Managed configuration (AppConfig) reference
 
-libre-vpn reads Android [managed configurations](https://developer.android.com/work/managed-configurations). It reads them at startup and whenever they change.
+Libre Corp VPN reads Android [managed configurations](https://developer.android.com/work/managed-configurations). It reads them at startup and whenever they change.
 
 ## Setting up a device
 

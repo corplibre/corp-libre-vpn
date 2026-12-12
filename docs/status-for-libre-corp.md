@@ -12,6 +12,6 @@ contentResolver.registerContentObserver(uri, false, observer) // query again on 
 ```
 
 The caller needs `<queries><package android:name="info.rex.libre.vpn" /></queries>`. Only
-`info.rex.libre.phone` is answered; others get a `SecurityException`. A null cursor means libre-vpn
+`info.rex.libre.phone` is answered; others get a `SecurityException`. A null cursor means Libre Corp VPN
 is not installed. Query once before registering the observer: changes are announced after the first
 query.

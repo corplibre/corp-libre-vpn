@@ -1,4 +1,4 @@
-# libre-vpn
+# Libre Corp VPN
 
 A VPN client for Android that is configured by your device management, not by the person holding the device. Apache-2.0.
 
