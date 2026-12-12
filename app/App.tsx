@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AddSubscriber } from './AddSubscriber';
 import { AddTunnel } from './AddTunnel';
 import { Button } from './Button';
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
@@ -15,6 +16,7 @@ export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   const refresh = useCallback(() => {
     LibreTunnel.refresh().then(setStatus);
@@ -86,8 +88,20 @@ export default function App() {
         );
       })}
 
-      {status.allowUserProfiles && !adding && (
+      {status.allowUserProfiles && signingIn && (
+        <AddSubscriber
+          onCancel={() => setSigningIn(false)}
+          onAdd={(server, subscriber, password) =>
+            LibreTunnel.addSubscriber(server, subscriber, password).then((next) => {
+              setStatus(next);
+              if (!next.error) setSigningIn(false);
+            })
+          }
+        />
+      )}
+      {status.allowUserProfiles && !adding && !signingIn && (
         <>
+          <Button label={m.signIn} onPress={() => setSigningIn(true)} />
           <Button label={m.load} onPress={() => LibreTunnel.pickProfile()} />
           <Button label={m.manual} onPress={() => setAdding(true)} />
         </>

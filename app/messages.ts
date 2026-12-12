@@ -10,6 +10,8 @@ const en = {
   load: 'Load configuration file',
   remove: 'Delete',
   manual: 'Add manually',
+  signIn: 'Add as a subscriber',
+  subscriber: { server: 'Registration server', id: 'Subscriber number', password: 'Password' },
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -39,6 +41,8 @@ const ja: typeof en = {
   load: '設定ファイルを読み込む',
   remove: '削除',
   manual: '手動で追加',
+  signIn: '加入者として追加（認証）',
+  subscriber: { server: '登録サーバー', id: '加入者番号', password: 'パスワード' },
   save: '保存',
   cancel: 'キャンセル',
   fields: {
