@@ -14,7 +14,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "info.rex.libre.vpn"
+      "package": "info.rex.libre.vpn",
+      "versionCode": 4
     },
     "platforms": [
       "android"

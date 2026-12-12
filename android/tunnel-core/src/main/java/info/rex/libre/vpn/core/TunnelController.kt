@@ -101,7 +101,9 @@ class TunnelController private constructor(private val context: Context) {
         worker.execute {
             try {
                 apply(Trigger.ConfigChanged)
-                val profile = Profile(name.trim(), "wireguard", content)
+                // An N3IWF connection file is a JSON object; a WireGuard file never starts with a brace.
+                val protocol = if (content.trimStart().startsWith("{")) "n3iwf" else "wireguard"
+                val profile = Profile(name.trim(), protocol, content)
                 val problem = importProblem(profile, profiles(), config, ::validate)
                 if (problem != null) {
                     Log.w(TAG, "Import rejected: $problem")

@@ -17,4 +17,5 @@ android {
 dependencies {
   implementation project(":tunnel-core")
   implementation project(":engine-wireguard")
+  implementation project(":engine-n3iwf")
 }

@@ -4,7 +4,7 @@ const { withSettingsGradle } = require('expo/config-plugins');
 const MARKER = '// libre-vpn native libraries';
 const BLOCK = `
 ${MARKER}
-['tunnel-core', 'engine-wireguard'].each { name ->
+['tunnel-core', 'engine-wireguard', 'engine-n3iwf'].each { name ->
   include ":\${name}"
   project(":\${name}").projectDir = new File(rootDir, "../../android/\${name}")
 }
