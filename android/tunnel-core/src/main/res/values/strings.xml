@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="libre_vpn_channel">VPN status</string>
-    <string name="libre_vpn_notification">VPN is managed by libre-vpn</string>
+    <string name="libre_vpn_notification">VPN is managed by Libre Corp VPN</string>
     <string name="mc_tunnels_title">VPN tunnels</string>
     <string name="mc_tunnels_description">Connections provided to this device.</string>
     <string name="mc_tunnel_title">Tunnel</string>

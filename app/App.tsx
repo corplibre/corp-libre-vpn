@@ -46,7 +46,7 @@ export default function App() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <StatusBar style="dark" />
       <View style={styles.header}>
-        <Text style={styles.title}>libre-vpn</Text>
+        <Text style={styles.title}>Libre Corp VPN</Text>
         {!adding && (
           <Pressable
             accessibilityRole="button"
