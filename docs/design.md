@@ -5,7 +5,7 @@
 Corp Libre VPN is a VPN client on its own and also a part of a platform for rich communication such as RCS calls and messaging. The aim behind it is to bring telephony closer to people in the mechanisms that follow 5G. Two things carry it, and the design starts from them:
 
 1. **IKEv2 support**: certificate based access of the kind a mobile core expects from non-3GPP access (not implemented in this repository yet).
-2. **MDM support**: connections, certificates and policy arrive through managed configurations.
+2. **MDM support**: connections, certificates and policy arrive through managed configurations. Ordinary company use, a VPN client an administrator distributes to staff with no communication platform behind it, is a supported use in its own right and the concrete purpose of this pillar.
 
 ## Principles
 
