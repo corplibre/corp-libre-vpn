@@ -4,6 +4,9 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from './Button';
 import { messages as m } from './messages';
 
+// A Japanese keyboard can produce full width letters and digits.
+const half = (value: string) => value.normalize('NFKC').trim();
+
 /** Demo only: sign in as a subscriber. The connection is accepted only if the HSS accepts it. */
 export function AddSubscriber(props: {
   onAdd: (server: string, subscriber: string, password: string) => void;
@@ -28,13 +31,14 @@ export function AddSubscriber(props: {
             value={f.value}
             onChangeText={f.set}
             secureTextEntry={f.secret}
+            keyboardType={f.label === m.subscriber.id ? 'number-pad' : 'default'}
             autoCapitalize="none"
             autoCorrect={false}
           />
         </View>
       ))}
       <View style={styles.actions}>
-        <Button label={m.save} onPress={() => props.onAdd(server, subscriber, password)} />
+        <Button label={m.save} onPress={() => props.onAdd(half(server), half(subscriber), half(password))} />
         <Button label={m.cancel} onPress={props.onCancel} />
       </View>
     </View>
