@@ -7,6 +7,15 @@ Corp Libre VPN is a VPN client on its own and also a part of a platform for rich
 1. **IKEv2 support**: certificate based access of the kind a mobile core expects from non-3GPP access (not implemented in this repository yet).
 2. **MDM support**: connections, certificates and policy arrive through managed configurations. Ordinary company use, a VPN client an administrator distributes to staff with no communication platform behind it, is a supported use in its own right and the concrete purpose of this pillar.
 
+## Editions and licenses (decided 2026-12-13)
+
+| Edition | License | IKEv2 |
+|---|---|---|
+| Main line (this repository) | Apache-2.0, no GPL code | without strongSwan |
+| strongSwan edition (planned, separate distribution) | GPL, **because of strongSwan** | strongSwan |
+
+The strongSwan edition is GPL for that reason only: linking strongSwan, even unmodified, puts the whole app under the GPL. Its code does not go into the main line. If an IKEv2 implementation other than strongSwan is provided to us under suitable terms, the same features can be offered in a non-GPL form.
+
 ## Principles
 
 1. **Management lives in the MDM or service; the device stays thin.** It receives configuration and connects.
