@@ -29,7 +29,6 @@ const en = {
   rename: 'Rename',
   defaultName: (n: string) => (n ? `Office line (${n})` : 'Office line'),
   welcome: 'Add your first connection',
-  signInHint: 'With a subscriber number and password',
   loadHint: 'A file your administrator gave you',
   scan: 'Set up with a QR code',
   scanHint: 'Scan the code your administrator shows you',
@@ -51,8 +50,6 @@ const en = {
   add: 'Add connection',
   more: 'More',
   about: 'About Corp Libre VPN',
-  signIn: 'Add as a subscriber',
-  subscriber: { server: 'Registration server', id: 'Subscriber number', password: 'Password' },
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -101,7 +98,6 @@ const ja: typeof en = {
   rename: '名前を変更',
   defaultName: (n: string) => (n ? `社内回線（${n}）` : '社内回線'),
   welcome: '接続先を追加しましょう',
-  signInHint: '加入者番号とパスワードで追加します',
   loadHint: '管理者から受け取ったファイルを使います',
   scan: 'QR コードで設定',
   scanHint: '管理者が表示する QR コードを読み取ります',
@@ -123,8 +119,6 @@ const ja: typeof en = {
   add: '接続を追加',
   more: 'その他',
   about: 'Corp Libre VPN について',
-  signIn: '加入者として追加（認証）',
-  subscriber: { server: '登録サーバー', id: '加入者番号', password: 'パスワード' },
   save: '保存',
   cancel: 'キャンセル',
   fields: {
@@ -158,10 +152,6 @@ const reasons: Record<string, string> = locale.startsWith('ja')
       n3iwf_no_session: '回線側の応答が時間内に揃いませんでした。もう一度試します。',
       qr_not_a_connection: 'この QR コードは VPN の接続設定ではありません。',
       qr_unavailable: 'QR コードの読み取りを開始できません。少し待ってやり直すか、ファイルか手動で追加してください。',
-      registration_unreachable: '登録サーバーに届きません。社内の Wi-Fi につないで追加してください。',
-      not_authenticated: '加入者番号かパスワードが違います。',
-      hss_unavailable: '認証サーバーに問い合わせできません。少し待って試してください。',
-      bad_request: '入力した内容を確認してください。',
       allowed_apps_not_installed: '対象のアプリ（Corp Libre Call and Messages）が入っていないため接続できません。',
     }
   : {
@@ -175,10 +165,6 @@ const reasons: Record<string, string> = locale.startsWith('ja')
       n3iwf_no_session: 'The network did not open the session in time. It will be tried again.',
       qr_not_a_connection: 'This QR code is not a VPN connection.',
       qr_unavailable: 'The QR scanner could not start. Try again shortly, or load a file or type it in.',
-      registration_unreachable: 'The registration server cannot be reached. Add it on the office Wi-Fi.',
-      not_authenticated: 'Wrong subscriber number or password.',
-      hss_unavailable: 'The authentication server is not answering. Try again shortly.',
-      bad_request: 'Check what you entered.',
       allowed_apps_not_installed: 'Corp Libre Call and Messages, the only app allowed through, is not installed.',
     };
 
