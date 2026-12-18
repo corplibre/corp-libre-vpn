@@ -38,7 +38,6 @@ declare class LibreTunnelModule extends NativeModule<{ onChange(status: Status):
   addProfile(name: string, content: string): Promise<Status>;
   removeProfile(name: string): Promise<Status>;
   renameProfile(name: string, label: string): Promise<Status>;
-  addSubscriber(server: string, subscriber: string, password: string): Promise<Status>;
 }
 
 export default requireNativeModule<LibreTunnelModule>('LibreTunnel');
