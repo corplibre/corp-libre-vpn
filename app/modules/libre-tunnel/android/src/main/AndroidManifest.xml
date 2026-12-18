@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Demo branch only: the demo gateway registers keys over plain HTTP on the local network. -->
-    <application android:usesCleartextTraffic="true">
+    <application>
+        <!-- Have Play services fetch the QR scanner at install time, not at the first scan. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <!-- The standalone app accepts managed configurations. An app that only embeds
              tunnel-core does not declare this and so exposes no settings to an EMM. -->
         <meta-data
@@ -12,7 +17,7 @@
              configuration. The provider checks who asks. -->
         <provider
             android:name="info.rex.libre.vpn.expo.StatusProvider"
-            android:authorities="info.rex.libre.vpn.status"
+            android:authorities="info.re_x.libre.vpn.status"
             android:exported="true" />
     </application>
 </manifest>

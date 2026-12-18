@@ -14,6 +14,9 @@ import info.rex.libre.vpn.core.Stats
 class WireGuardEngine : Engine {
     override val protocol = "wireguard"
 
+    override fun server(profile: Profile): String? =
+        Regex("""(?m)^\s*Endpoint\s*=\s*(\S+)""").find(profile.config)?.groupValues?.get(1)
+
     override fun validate(profile: Profile): String? = try {
         val config = parse(profile)
         when {

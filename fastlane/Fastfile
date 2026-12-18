@@ -1,0 +1,60 @@
+# Google Play upload of Corp Libre VPN (supply). The signed AAB is built by Gradle; see docs/store-release.md.
+#
+#   export SUPPLY_JSON_KEY=/path/to/play-service-account.json
+#   fastlane play_status
+#   fastlane upload_internal aab:/path/to/corp-libre-vpn-v16-upload.aab version_code:16
+skip_docs
+default_platform(:android)
+
+PACKAGE = "info.re_x.libre.vpn"
+METADATA = File.join(File.expand_path(__dir__ || "fastlane"), "metadata", "android")
+
+def json_key
+  key = ENV["SUPPLY_JSON_KEY"].to_s
+  UI.user_error!("SUPPLY_JSON_KEY (path of the Play service account JSON) is not set") if key.empty?
+  UI.user_error!("SUPPLY_JSON_KEY does not point to a file") unless File.file?(key)
+  key
+end
+
+platform :android do
+  desc "Read-only: the version codes on each track"
+  lane :play_status do
+    key = json_key
+    %w[internal alpha beta production].each do |track|
+      begin
+        codes = google_play_track_version_codes(package_name: PACKAGE, json_key: key, track: track)
+        UI.message("#{track}: version_codes=#{codes.inspect}")
+      rescue => e
+        UI.error("#{track}: #{e.message}")
+      end
+    end
+  end
+
+  desc "Upload a signed AAB to internal testing (a draft unless release_status:completed)"
+  lane :upload_internal do |options|
+    key = json_key
+    aab = File.expand_path(options[:aab].to_s)
+    UI.user_error!("pass aab:<path of the .aab>") unless File.file?(aab) && aab.end_with?(".aab")
+    code = options[:version_code].to_s
+    UI.user_error!("pass version_code:<versionCode of the AAB>") unless code.match?(/\A\d+\z/)
+    signer = IO.popen(["keytool", "-J-Duser.language=en", "-printcert", "-jarfile", aab], &:read)
+    UI.user_error!("the AAB is not signed") unless signer.include?("Owner:")
+    UI.user_error!("the AAB is signed with the debug key") if signer.include?("CN=Android Debug")
+    notes = File.join(METADATA, "ja-JP", "changelogs", "#{code}.txt")
+    UI.user_error!("release notes are missing: #{notes}") unless File.file?(notes) && !File.zero?(notes)
+
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key: key,
+      track: "internal",
+      aab: aab,
+      # Play accepts only drafts until the app has been published once.
+      release_status: options[:release_status] || "draft",
+      metadata_path: METADATA,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_apk: true
+    )
+  end
+end

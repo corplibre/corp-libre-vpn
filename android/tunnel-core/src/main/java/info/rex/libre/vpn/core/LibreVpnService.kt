@@ -85,7 +85,7 @@ class LibreVpnService : VpnService() {
 
     companion object {
         private const val TAG = "LibreVpn/Service"
-        private const val ACTION_INTERNAL = "info.rex.libre.vpn.START"
+        private const val ACTION_INTERNAL = "info.re_x.libre.vpn.START"
         private const val CHANNEL = "libre_vpn"
         private const val NOTIFICATION_ID = 1
 

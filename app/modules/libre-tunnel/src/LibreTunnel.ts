@@ -14,10 +14,17 @@ export type Status = {
   allowSwitch: boolean;
   allowUserDisconnect: boolean;
   allowUserProfiles: boolean;
-  tunnels: { name: string; protocol: string; addedByUser: boolean }[];
+  tunnels: { name: string; label: string; protocol: string; addedByUser: boolean; server: string | null }[];
   problems: { tunnel: string | null; code: string }[];
   rxBytes: number;
   txBytes: number;
+  connectedSince: number;
+  address: string | null;
+  apps: string[];
+  /** 1 connecting, 2 authenticating, 3 opening the session; 0 if the protocol does not tell. */
+  stage: number;
+  attemptStarted: number;
+  failedStage: number;
 };
 
 declare class LibreTunnelModule extends NativeModule<{ onChange(status: Status): void }> {
@@ -27,8 +34,10 @@ declare class LibreTunnelModule extends NativeModule<{ onChange(status: Status):
   disconnect(): Promise<Status>;
   requestPermission(): Promise<void>;
   pickProfile(): Promise<void>;
+  scanProfile(): Promise<Status>;
   addProfile(name: string, content: string): Promise<Status>;
   removeProfile(name: string): Promise<Status>;
+  renameProfile(name: string, label: string): Promise<Status>;
   addSubscriber(server: string, subscriber: string, password: string): Promise<Status>;
 }
 

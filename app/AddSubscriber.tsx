@@ -41,7 +41,7 @@ export function AddSubscriber(props: {
       {props.error && <Text style={styles.error}>{props.error}</Text>}
       <View style={styles.actions}>
         <Button label={m.save} onPress={() => props.onAdd(half(server), half(subscriber), half(password))} />
-        <Button label={m.cancel} onPress={props.onCancel} />
+        <Button quiet label={m.cancel} onPress={props.onCancel} />
       </View>
     </View>
   );

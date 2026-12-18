@@ -40,6 +40,14 @@ class DecisionTest {
     }
 
     @Test
+    fun retryBringsBackAConnectionTheUserAskedFor() {
+        // No auto_connect: only the retry may restart it, not a configuration change.
+        assertEquals(Action.Start(lab), decide(situation("allow_switch" to true, userChoice = "lab"), Trigger.Retry))
+        assertEquals(Action.Keep, decide(situation("allow_user_disconnect" to true, userDisconnected = true), Trigger.Retry))
+        assertEquals(Action.Keep, decide(situation(running = office), Trigger.Retry))
+    }
+
+    @Test
     fun activeTunnelSelects() {
         assertEquals(Action.Start(lab), decide(situation("active_tunnel" to "lab"), Trigger.AlwaysOn))
     }
@@ -92,6 +100,12 @@ class DecisionTest {
     fun disconnectNeedsPermission() {
         assertEquals(Action.Reject("disconnect_not_allowed"), decide(situation(running = office), Trigger.UserDisconnect))
         assertEquals(Action.Stop("user"), decide(situation("allow_user_disconnect" to true, running = office), Trigger.UserDisconnect))
+    }
+
+    @Test
+    fun disconnectWhileStillTryingEndsTheAttempts() {
+        assertEquals(Action.Stop("user"), decide(situation("allow_user_disconnect" to true), Trigger.UserDisconnect))
+        assertEquals(Action.Reject("disconnect_not_allowed"), decide(situation(), Trigger.UserDisconnect))
     }
 
     @Test

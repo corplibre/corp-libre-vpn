@@ -6,6 +6,8 @@ sealed interface Trigger {
     data object Boot : Trigger
     /** The system started the VPN service because the app is the always-on VPN. */
     data object AlwaysOn : Trigger
+    /** A tunnel that was asked for is down (lost, or nobody answered) and it is time to try again. */
+    data object Retry : Trigger
     data class UserConnect(val name: String) : Trigger
     data object UserDisconnect : Trigger
 }
@@ -58,16 +60,18 @@ fun decide(situation: Situation, trigger: Trigger): Action = with(situation) {
         }
         Trigger.UserDisconnect -> when {
             !config.allowUserDisconnect -> Action.Reject("disconnect_not_allowed")
-            running != null -> Action.Stop("user")
-            else -> Action.Keep
+            // Also while nothing is up yet: it ends the attempts that are still to come.
+            else -> Action.Stop("user")
         }
-        Trigger.ConfigChanged, Trigger.Boot, Trigger.AlwaysOn -> when {
+        Trigger.ConfigChanged, Trigger.Boot, Trigger.AlwaysOn, Trigger.Retry -> when {
             selected == null -> if (running != null) Action.Stop("removed") else Action.Keep
             running != null -> if (running == selected) Action.Keep else Action.Start(selected)
             else -> {
                 // A disconnect by the user lasts until reboot, if they were allowed to do it.
-                val held = userDisconnected && config.allowUserDisconnect && trigger == Trigger.ConfigChanged
-                val wanted = alwaysOn || trigger == Trigger.AlwaysOn || config.autoConnect
+                val held = userDisconnected && config.allowUserDisconnect &&
+                    (trigger == Trigger.ConfigChanged || trigger == Trigger.Retry)
+                val wanted = alwaysOn || trigger == Trigger.AlwaysOn || trigger == Trigger.Retry ||
+                    config.autoConnect
                 if (wanted && !held) Action.Start(selected) else Action.Keep
             }
         }

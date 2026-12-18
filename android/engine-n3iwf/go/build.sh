@@ -9,5 +9,5 @@ bin=$(echo "$ndk"/toolchains/llvm/prebuilt/*/bin)
 mkdir -p "$out/arm64-v8a"
 cd "$src"
 CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC="$bin/aarch64-linux-android24-clang" \
-  go build -buildmode=c-shared -trimpath -ldflags="-s -w" -o "$out/arm64-v8a/liblibren3iwf.so" ./cmd/libn3iwf
+  go build -buildmode=c-shared -trimpath -ldflags="-s -w -extldflags=-Wl,-z,max-page-size=16384" -o "$out/arm64-v8a/liblibren3iwf.so" ./cmd/libn3iwf
 rm -f "$out/arm64-v8a/liblibren3iwf.h"

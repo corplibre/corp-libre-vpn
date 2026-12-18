@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=$here/out
 apk=$1
 D=${SERIAL:-emulator-5590}
-PKG=info.rex.libre.vpn
+PKG=info.re_x.libre.vpn
 pass=0 fail=0
 
 a() { adb -s "$D" "$@"; }
@@ -154,7 +154,9 @@ check "shows the managed tunnel" shows office
 check "no disconnect button unless allowed" hides Disconnect
 a shell "grep -c 'android.widget.EditText' /sdcard/ui.xml" >"$out/edittexts.txt" 2>/dev/null
 check "no input fields" grep -qx 0 "$out/edittexts.txt"
-check "no file import unless allowed" hides "＋"
+tap "☰"
+check "no file import unless allowed" hides "Add connection"
+a shell input keyevent KEYCODE_BACK
 a exec-out screencap -p >"$out/managed.png"
 push "{'tunnels': [office], 'allow_user_disconnect': True}"
 check "disconnect button when allowed" shows Disconnect
@@ -164,7 +166,9 @@ check "connect button is offered" shows Connect
 tap Connect
 check "connect button reconnects" via 10.99.0.2
 push "{'tunnels': [office], 'allow_user_profiles': True}"
-check "file import when allowed" shows "＋"
+tap "☰"
+check "file import when allowed" shows "Add connection"
+a shell input keyevent KEYCODE_BACK
 push "{}"
 a shell am force-stop $PKG
 push "{'auto_connect': False}"
@@ -193,8 +197,10 @@ a uninstall $PKG >/dev/null
 a install "$apk" >/dev/null || exit 1
 a push "$out/client1.conf" /sdcard/Download/e2e-import.conf >/dev/null
 a shell am start -n $PKG/.MainActivity >/dev/null
-check "offers to add a connection" shows "＋"
-tap "＋"
+check "offers to add a connection" shows "☰"
+tap "☰"
+sleep 1
+tap "Add connection"
 sleep 1
 tap "Load configuration file"
 sleep 3

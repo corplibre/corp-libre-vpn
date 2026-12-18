@@ -1,0 +1,15 @@
+export const colors = {
+  brand: '#1e3a8a',
+  action: '#1d4ed8',
+  ink: '#0f172a',
+  text: '#334155',
+  muted: '#64748b',
+  line: '#e2e8f0',
+  panel: '#f8fafc',
+  down: '#2563eb',
+  up: '#0d9488',
+  on: '#059669',
+  busy: '#d97706',
+  bad: '#dc2626',
+  off: '#94a3b8',
+};

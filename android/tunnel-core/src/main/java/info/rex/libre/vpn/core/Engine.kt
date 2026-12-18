@@ -10,6 +10,12 @@ interface Engine {
     /** Returns an error code without any configuration content, or null if the profile is usable. */
     fun validate(profile: Profile): String?
 
+    /** A name for people, if the configuration carries one. Never any other part of it. */
+    fun label(profile: Profile): String? = null
+
+    /** The host the profile connects to, for display. No credentials. */
+    fun server(profile: Profile): String? = null
+
     /**
      * Brings the tunnel up. Blocking; never called on the main thread.
      * The engine asks for the VPN interface through [host] once it knows the network parameters,
@@ -17,6 +23,9 @@ interface Engine {
      */
     @Throws(Exception::class)
     fun start(profile: Profile, host: EngineHost): Session
+
+    /** Makes a [start] under way give up soon. Called from another thread. */
+    fun cancel() {}
 
     interface Session {
         fun stop()
@@ -31,6 +40,12 @@ interface EngineHost {
 
     /** Keeps the engine's own socket outside the VPN. */
     fun protect(socketFd: Int): Boolean
+
+    /** How far the start under way has come; the numbers are the protocol's own, from 1 up. */
+    fun progress(stage: Int) {}
+
+    /** The running tunnel has stopped working. The service stops the session and connects again. */
+    fun lost()
 }
 
 data class Stats(val rxBytes: Long = 0, val txBytes: Long = 0, val lastHandshakeEpochMillis: Long = 0)

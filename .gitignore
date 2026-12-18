@@ -13,3 +13,5 @@ app/ios/
 *.keystore
 e2e/out/
 e2e/**/*.conf
+fastlane/report.xml
+fastlane/README.md

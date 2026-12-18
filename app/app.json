@@ -8,20 +8,26 @@
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1e3a8a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "info.rex.libre.vpn",
-      "versionCode": 4
+      "package": "info.re_x.libre.vpn",
+      "versionCode": 21,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "platforms": [
       "android"
     ],
     "plugins": [
-      "./plugins/with-tunnel-libs"
+      "./plugins/with-tunnel-libs",
+      "./plugins/with-release-build"
     ]
   }
 }
