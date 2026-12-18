@@ -59,6 +59,22 @@ class LibreTunnelModule : Module() {
       controller.importProfile(name, content) { promise.resolve(it.toMap()) }
     }
 
+    /** Demo only: a connection that exists because the HSS accepted the subscriber. */
+    AsyncFunction("addSubscriber") { server: String, subscriber: String, password: String, promise: Promise ->
+      try {
+        val content = Subscriber.register(server.trim(), subscriber.trim(), password.trim())
+        val name = "network-${subscriber.trim()}"
+        controller.removeProfile(name)
+        controller.importProfile(name, content) { promise.resolve(it.toMap()) }
+      } catch (e: Subscriber.Refused) {
+        controller.importFailed(e.code)
+        controller.snapshot { promise.resolve(it.toMap()) }
+      } catch (e: Exception) {
+        controller.importFailed("registration_unreachable")
+        controller.snapshot { promise.resolve(it.toMap()) }
+      }
+    }
+
     AsyncFunction("removeProfile") { name: String, promise: Promise ->
       controller.removeProfile(name) { promise.resolve(it.toMap()) }
     }

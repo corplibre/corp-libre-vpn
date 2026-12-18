@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AddSubscriber } from './AddSubscriber';
 import { AddTunnel } from './AddTunnel';
 import { Button } from './Button';
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
@@ -18,6 +19,7 @@ export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
 
   const refresh = useCallback(() => {
@@ -47,7 +49,7 @@ export default function App() {
       <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.title}>Corp Libre VPN</Text>
-        {!adding && (
+        {!adding && !signingIn && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={status.allowUserProfiles ? m.add : m.more}
@@ -56,6 +58,7 @@ export default function App() {
               setMenu([
                 ...(status.allowUserProfiles
                   ? [
+                      { label: m.signIn, onPress: () => setSigningIn(true) },
                       { label: m.load, onPress: () => void LibreTunnel.pickProfile() },
                       { label: m.manual, onPress: () => setAdding(true) },
                     ]
@@ -125,6 +128,17 @@ export default function App() {
         );
       })}
 
+      {status.allowUserProfiles && signingIn && (
+        <AddSubscriber
+          onCancel={() => setSigningIn(false)}
+          onAdd={(server, subscriber, password) =>
+            LibreTunnel.addSubscriber(server, subscriber, password).then((next) => {
+              setStatus(next);
+              if (!next.error) setSigningIn(false);
+            })
+          }
+        />
+      )}
       {status.allowUserProfiles && adding && (
         <AddTunnel
           onCancel={() => setAdding(false)}
