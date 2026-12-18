@@ -1,6 +1,21 @@
 # Corp Libre VPN
 
-A VPN client for Android that is configured by your device management, not by the person holding the device. Apache-2.0.
+**The connection layer for rich communication, run by your MDM.** An Android VPN client built to work on its own, and to carry calls and messaging (RCS) as one part of a larger communication platform. Apache-2.0.
+
+It stands on two pillars:
+
+- **MDM support.** Connections, certificates and policy are delivered as managed configurations. Working today with WireGuard. This also makes it an ordinary company VPN client: distribute it from your MDM to your staff, with no RCS or other platform of ours needed.
+- **IKEv2 support.** The way phones reach a carrier's network, with the device authenticated by certificate. In development; not in this repository yet.
+
+Where this is heading: in a world after 5G, making a phone call, or running your own, should be something much closer to hand.
+
+## Who it is for
+
+| You are | What you get |
+|---|---|
+| **An administrator** | Use it as your company's VPN client. Push one configuration from your MDM and set the app as the always-on VPN. You decide which apps and destinations use the tunnel, and whether people may change anything. |
+| **The person using the device** | Nothing to type. The connection is there when your phone app needs it, and only the apps your organization chose go through it. |
+| **A developer** | A tunnel library with no UI dependency to embed in your own app, and an engine interface for adding protocols. Permissive licenses only. |
 
 **Status: early development.** WireGuard with managed configuration, or with a configuration file the user loads, works on an Android emulator. Nothing is released yet, and no binaries are published.
 
@@ -10,7 +25,7 @@ A VPN client for Android that is configured by your device management, not by th
 ## What it aims to be
 
 - **Managed first.** The app reads Android managed configurations (AppConfig). Push the configuration from your MDM and set the app as the always-on VPN; the user types nothing.
-- **Several protocols, one app.** WireGuard first, then OpenVPN, OpenConnect and the platform's IKEv2. One tunnel is active at a time.
+- **Several protocols, one app.** WireGuard first, then IKEv2, OpenVPN and OpenConnect. One tunnel is active at a time.
 - **Embeddable.** The tunnel code is a native library with no UI dependency. The UI is an Expo (React Native) app.
 - **Permissive licensing.** No GPL code is included.
 

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Demo branch only: the demo gateway registers keys over plain HTTP on the local network. -->
     <application>
         <!-- Have Play services fetch the QR scanner at install time, not at the first scan. -->
         <meta-data

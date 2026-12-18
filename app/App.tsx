@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 
+import { AddSubscriber } from './AddSubscriber';
 import { AddTunnel } from './AddTunnel';
 import { Button } from './Button';
 import { Hero } from './Hero';
@@ -46,6 +47,7 @@ export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   // A menu opens from whatever was pressed.
@@ -122,12 +124,13 @@ export default function App() {
   const sources: MenuItem[] = status.allowUserProfiles
     ? [
         { label: m.scan, onPress: () => void LibreTunnel.scanProfile().then(setStatus) },
+        { label: m.signIn, onPress: () => setSigningIn(true) },
         { label: m.load, onPress: () => void LibreTunnel.pickProfile() },
         { label: m.manual, onPress: () => setAdding(true) },
       ]
     : [];
-  const hints = [m.scanHint, m.loadHint, m.manualHint];
-  const form = adding;
+  const hints = [m.scanHint, m.signInHint, m.loadHint, m.manualHint];
+  const form = adding || signingIn;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -256,6 +259,18 @@ export default function App() {
         </Text>
       )}
 
+      {status.allowUserProfiles && signingIn && (
+        <AddSubscriber
+          error={status.error ? explain(status.error) : null}
+          onCancel={() => setSigningIn(false)}
+          onAdd={(server, subscriber, password) =>
+            LibreTunnel.addSubscriber(server, subscriber, password).then((next) => {
+              setStatus(next);
+              if (!next.error) setSigningIn(false);
+            })
+          }
+        />
+      )}
       {status.allowUserProfiles && adding && (
         <AddTunnel
           onCancel={() => setAdding(false)}
