@@ -12,6 +12,9 @@ const en = {
   manual: 'Add manually',
   signIn: 'Add as a subscriber',
   subscriber: { server: 'Registration server', id: 'Subscriber number', password: 'Password' },
+  add: 'Add connection',
+  more: 'More',
+  about: 'About Libre Corp',
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -25,7 +28,7 @@ const en = {
     allowedIps: 'Allowed IPs',
     keepalive: 'Keepalive seconds',
   },
-  empty: 'No connections yet. Load a WireGuard configuration file or add one manually.',
+  empty: 'No connections yet. Add one with ＋.',
   problem: 'Configuration problem',
 };
 
@@ -43,6 +46,9 @@ const ja: typeof en = {
   manual: '手動で追加',
   signIn: '加入者として追加（認証）',
   subscriber: { server: '登録サーバー', id: '加入者番号', password: 'パスワード' },
+  add: '接続を追加',
+  more: 'その他',
+  about: 'Libre Corp について',
   save: '保存',
   cancel: 'キャンセル',
   fields: {
@@ -56,7 +62,7 @@ const ja: typeof en = {
     allowedIps: '通すアドレス（AllowedIPs）',
     keepalive: 'キープアライブ（秒）',
   },
-  empty: '接続先がありません。WireGuard の設定ファイルを読み込むか、手動で追加してください。',
+  empty: '接続先がありません。右上の ＋ から追加できます。',
   problem: '設定に問題があります',
 };
 

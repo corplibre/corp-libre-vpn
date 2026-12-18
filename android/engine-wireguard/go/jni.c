@@ -2,7 +2,7 @@
  *
  * Copyright © 2017-2021 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
  *
- * Modified for libre-vpn: JNI names point at info.rex.libre.vpn.wireguard.WgGo.
+ * Modified for Corp Libre VPN: JNI names point at info.rex.libre.vpn.wireguard.WgGo.
  */
 
 #include <jni.h>

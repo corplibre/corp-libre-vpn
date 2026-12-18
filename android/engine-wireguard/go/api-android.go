@@ -2,7 +2,7 @@
  *
  * Copyright © 2017-2022 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
  *
- * Modified for libre-vpn: the UAPI socket is not opened.
+ * Modified for Corp Libre VPN: the UAPI socket is not opened.
  */
 
 package main
