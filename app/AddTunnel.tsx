@@ -46,7 +46,7 @@ export function AddTunnel({ onAdd, onCancel }: { onAdd: (name: string, content: 
       ))}
       <View style={styles.actions}>
         <Button label={m.save} onPress={() => onAdd(name, wireGuardConfig(fields))} />
-        <Button label={m.cancel} onPress={onCancel} />
+        <Button quiet label={m.cancel} onPress={onCancel} />
       </View>
     </View>
   );

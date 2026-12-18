@@ -68,7 +68,7 @@ class StatusProvider : ContentProvider() {
   override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
 
   private companion object {
-    val STATUS: Uri = Uri.parse("content://info.rex.libre.vpn.status/state")
-    val READERS = setOf("info.rex.libre.phone")
+    val STATUS: Uri = Uri.parse("content://info.re_x.libre.vpn.status/state")
+    val READERS = setOf("info.re_x.libre.rcs")
   }
 }

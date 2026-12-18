@@ -32,7 +32,9 @@ internal object Subscriber {
       JSONObject().put("subscriber", subscriber).put("nonce", nonce).put("public_key", publicKey)
         .put("response", response),
     )
-    return "[Interface]\nPrivateKey = $privateKey\nAddress = ${out.getString("address")}\n\n" +
+    // Only the Libre Corp phone app goes through the tunnel; everything else stays outside.
+    return "[Interface]\nPrivateKey = $privateKey\nAddress = ${out.getString("address")}\n" +
+      "IncludedApplications = info.re_x.libre.rcs\n\n" +
       "[Peer]\nPublicKey = ${out.getString("server_public_key")}\nEndpoint = ${out.getString("endpoint")}\n" +
       "AllowedIPs = ${out.getString("allowed_ips")}\nPersistentKeepalive = ${out.getInt("keepalive")}\n"
   }

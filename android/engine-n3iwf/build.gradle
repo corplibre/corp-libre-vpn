@@ -1,0 +1,36 @@
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+
+def ndk = rootProject.findProperty("ndkVersion") ?: "27.1.12297006"
+def nativeLibs = layout.buildDirectory.dir("n3iwf/jniLibs")
+
+android {
+    namespace "info.rex.libre.vpn.n3iwf"
+    compileSdk 36
+    ndkVersion ndk
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.jniLibs.srcDirs += [nativeLibs.get().asFile]
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+def buildN3iwf = tasks.register("buildN3iwf", Exec) {
+    outputs.upToDateWhen { false }
+    commandLine(["sh", file("go/build.sh").absolutePath, android.ndkDirectory.absolutePath,
+                 nativeLibs.get().asFile.absolutePath])
+}
+tasks.named("preBuild") { dependsOn(buildN3iwf) }
+
+dependencies {
+    implementation project(":tunnel-core")
+}

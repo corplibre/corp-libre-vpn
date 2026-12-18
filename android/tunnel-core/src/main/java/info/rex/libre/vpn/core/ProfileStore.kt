@@ -18,6 +18,8 @@ internal data class StoredState(
     val userProfiles: List<Profile> = emptyList(),
     val userChoice: String? = null,
     val userDisconnected: Boolean = false,
+    /** Names the person gave to profiles, by profile name. */
+    val labels: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -41,6 +43,8 @@ internal class ProfileStore(context: Context) {
                 userProfiles = (0 until own.length()).map { own.getJSONObject(it).toProfile() },
                 userChoice = json.optString("userChoice").ifEmpty { null },
                 userDisconnected = json.optBoolean("userDisconnected"),
+                labels = json.optJSONObject("labels")?.let { l -> l.keys().asSequence().associateWith(l::getString) }
+                    ?: emptyMap(),
             )
         } catch (e: Exception) {
             // The managed configuration is the source of truth, so starting over is safe.
@@ -55,6 +59,7 @@ internal class ProfileStore(context: Context) {
             .put("userProfiles", JSONArray(state.userProfiles.map { it.toJson() }))
             .put("userChoice", state.userChoice ?: "")
             .put("userDisconnected", state.userDisconnected)
+            .put("labels", JSONObject(state.labels))
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val temporary = File(file.path + ".tmp")

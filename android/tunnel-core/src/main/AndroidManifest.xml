@@ -25,4 +25,11 @@
             </intent-filter>
         </receiver>
     </application>
+    <!-- To show the names of the apps a tunnel is limited to. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 </manifest>

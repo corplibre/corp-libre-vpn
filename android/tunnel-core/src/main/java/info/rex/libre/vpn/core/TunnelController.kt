@@ -16,7 +16,13 @@ import java.util.concurrent.TimeUnit
 
 enum class TunnelState { DISCONNECTED, CONNECTING, CONNECTED, FAILED }
 
-data class TunnelInfo(val name: String, val protocol: String, val addedByUser: Boolean)
+data class TunnelInfo(
+    val name: String,
+    val label: String,
+    val protocol: String,
+    val addedByUser: Boolean,
+    val server: String? = null,
+)
 
 /** Everything a UI may know. Contains no configuration content. */
 data class Snapshot(
@@ -34,6 +40,18 @@ data class Snapshot(
     val tunnels: List<TunnelInfo>,
     val problems: List<Problem>,
     val stats: Stats,
+    /** When the running tunnel came up, or 0. */
+    val connectedSince: Long = 0,
+    /** The addresses of the running tunnel. */
+    val address: String? = null,
+    /** The only apps whose traffic the running tunnel carries, by their names; empty for all. */
+    val apps: List<String> = emptyList(),
+    /** How far the attempt under way has come, or 0 if the protocol does not tell. */
+    val stage: Int = 0,
+    /** When the attempt under way began, or 0. */
+    val attemptStarted: Long = 0,
+    /** The stage at which the last attempt failed, or 0. */
+    val failedStage: Int = 0,
 )
 
 /**
@@ -55,6 +73,21 @@ class TunnelController private constructor(private val context: Context) {
     private var state = TunnelState.DISCONNECTED
     private var error: String? = null
     private var needsPermission = false
+    private var current: Host? = null
+    private var connectedSince = 0L
+    @Volatile private var stage = 0
+    private var attemptStarted = 0L
+    private var failedStage = 0
+    @Volatile private var published: Snapshot? = null
+    // The engine that is busy starting, which occupies the worker until it returns.
+    @Volatile private var starting: Engine? = null
+    // Changes whenever a tunnel is started or stopped, which cancels a pending reconnection.
+    private var epoch = 0
+    // Attempts made to bring a lost tunnel back; negative when none is being brought back.
+    private var attempts = -1
+    // Whether those attempts are for a tunnel that was up, or one that never got an answer.
+    private var dropped = false
+    private val timer = android.os.Handler(android.os.Looper.getMainLooper())
 
     init {
         val receiver = object : BroadcastReceiver() {
@@ -81,6 +114,8 @@ class TunnelController private constructor(private val context: Context) {
 
     /** Re-reads the configuration and does what [trigger] and policy call for. */
     fun handle(trigger: Trigger, done: (Snapshot) -> Unit = {}) {
+        // A stop must not wait behind the very attempt it is meant to end.
+        if (trigger == Trigger.UserDisconnect && config.allowUserDisconnect) starting?.cancel()
         worker.execute {
             try {
                 apply(trigger)
@@ -101,7 +136,9 @@ class TunnelController private constructor(private val context: Context) {
         worker.execute {
             try {
                 apply(Trigger.ConfigChanged)
-                val profile = Profile(name.trim(), "wireguard", content)
+                // An N3IWF connection file is a JSON object; a WireGuard file never starts with a brace.
+                val protocol = if (content.trimStart().startsWith("{")) "n3iwf" else "wireguard"
+                val profile = Profile(name.trim(), protocol, content)
                 val problem = importProblem(profile, profiles(), config, ::validate)
                 if (problem != null) {
                     Log.w(TAG, "Import rejected: $problem")
@@ -131,6 +168,15 @@ class TunnelController private constructor(private val context: Context) {
                 )
             )
             error = null
+            done(publish())
+        }
+    }
+
+    /** Sets the name shown for a profile. An empty name goes back to the profile's own. */
+    fun renameProfile(name: String, label: String, done: (Snapshot) -> Unit = {}) {
+        worker.execute {
+            val wanted = label.trim().take(MAX_LABEL)
+            save(stored.copy(labels = if (wanted.isEmpty()) stored.labels - name else stored.labels + (name to wanted)))
             done(publish())
         }
     }
@@ -214,7 +260,42 @@ class TunnelController private constructor(private val context: Context) {
     private fun permissionMissing(): Boolean =
         config.slotOwner == SlotOwner.VPN_APP && VpnService.prepare(context) != null
 
+    private fun lost(host: Host) {
+        val profile = running
+        if (host !== current || session == null || profile == null) return
+        Log.w(TAG, "Connection lost: ${profile.name}")
+        stopSession()
+        attempts = 0
+        dropped = true
+        keepTrying()
+        publish()
+    }
+
+    /** Shows that the lost tunnel is being brought back, and schedules the next attempt. */
+    private fun keepTrying() {
+        state = TunnelState.CONNECTING
+        error = "connection_lost"
+        retryLater()
+    }
+
+    private fun retryLater() {
+        val expected = epoch
+        val delay = minOf(RECONNECT_FIRST_MILLIS shl minOf(attempts, 4), RECONNECT_MAX_MILLIS)
+        timer.postDelayed({
+            worker.execute {
+                if (epoch == expected && attempts >= 0) {
+                    attempts++
+                    Log.i(TAG, "Reconnecting, attempt $attempts")
+                    // Through the policy, so that a disconnect or a new configuration is honoured.
+                    apply(Trigger.Retry)
+                    publish()
+                }
+            }
+        }, delay)
+    }
+
     private fun start(profile: Profile) {
+        epoch++
         // Only reached when this app owns the slot: prepare() alone can take it from another app.
         needsPermission = VpnService.prepare(context) != null
         if (needsPermission) {
@@ -226,33 +307,59 @@ class TunnelController private constructor(private val context: Context) {
         val engine = engines[profile.protocol] ?: return fail("unsupported_protocol")
         state = TunnelState.CONNECTING
         error = null
+        stage = 0
+        attemptStarted = System.currentTimeMillis()
         publish()
         var host: Host? = null
         try {
             val service = LibreVpnService.obtain(context)
             // The new interface replaces the old one, so the old engine is stopped afterwards
             // and traffic does not leave the VPN in between.
-            val next = engine.start(profile, Host(service, profile).also { host = it })
+            val onLost: (Host) -> Unit = { lostHost -> worker.execute { lost(lostHost) } }
+            starting = engine
+            val next = try {
+                engine.start(profile, Host(service, profile, onLost, ::progressed).also { host = it })
+            } finally {
+                starting = null
+            }
             session?.stop()
+            current = host
+            attempts = -1
+            dropped = false
             session = next
             running = profile
             state = TunnelState.CONNECTED
+            failedStage = 0
+            connectedSince = System.currentTimeMillis()
             Log.i(TAG, "Connected: ${profile.name}")
         } catch (e: Exception) {
             val code = (e as? EngineException)?.code ?: "start_failed"
             Log.e(TAG, "Could not connect ${profile.name}: $code", e)
+            failedStage = stage
+            stage = 0
+            attemptStarted = 0
             // Keep the previous tunnel, unless the new interface has already replaced it.
             if (host?.established == true) stopSession()
             if (session != null) {
                 state = TunnelState.CONNECTED
                 error = code
+            } else if (dropped) {
+                keepTrying()
             } else {
                 fail(code)
+                // Nobody answered: the device may simply not be on a network that reaches it yet.
+                if (code in WORTH_RETRYING) {
+                    attempts = maxOf(attempts, 0)
+                    retryLater()
+                }
             }
         }
     }
 
     private fun stop(keepService: Boolean) {
+        failedStage = 0
+        attempts = -1
+        dropped = false
         stopSession()
         state = TunnelState.DISCONNECTED
         error = null
@@ -260,6 +367,7 @@ class TunnelController private constructor(private val context: Context) {
     }
 
     private fun stopSession() {
+        epoch++
         session?.stop()
         session = null
         running = null
@@ -282,6 +390,12 @@ class TunnelController private constructor(private val context: Context) {
         return engine.validate(profile)
     }
 
+    private fun appName(id: String): String = try {
+        context.packageManager.run { getApplicationLabel(getApplicationInfo(id, 0)).toString() }
+    } catch (_: PackageManager.NameNotFoundException) {
+        id
+    }
+
     private fun buildSnapshot() = Snapshot(
         managed = config.managed,
         slotOwner = config.slotOwner,
@@ -295,20 +409,49 @@ class TunnelController private constructor(private val context: Context) {
         allowUserDisconnect = config.allowUserDisconnect,
         allowUserProfiles = config.allowUserProfiles,
         tunnels = profiles().map { own ->
-            TunnelInfo(own.name, own.protocol, addedByUser = stored.profiles.none { it.name == own.name })
+            val label = stored.labels[own.name]
+                ?: engines[own.protocol]?.label(own)
+                ?: own.name.removeSuffix(".json").removeSuffix(".conf")
+            val added = stored.profiles.none { it.name == own.name }
+            TunnelInfo(own.name, label, own.protocol, added, engines[own.protocol]?.server(own))
         },
         problems = config.problems,
         stats = session?.stats() ?: Stats(),
+        connectedSince = if (session == null) 0 else connectedSince,
+        address = if (session == null) null else current?.address,
+        apps = if (session == null) emptyList() else current?.apps.orEmpty().map(::appName),
+        stage = if (state == TunnelState.CONNECTING) stage else 0,
+        attemptStarted = if (state == TunnelState.CONNECTING) attemptStarted else 0,
+        failedStage = failedStage,
     )
 
     private fun publish(): Snapshot {
         val snapshot = buildSnapshot()
+        published = snapshot
         listeners.forEach { it(snapshot) }
         return snapshot
     }
 
-    private class Host(private val service: LibreVpnService, private val profile: Profile) : EngineHost {
+    /** Called from the engine's side thread while the worker is busy starting it. */
+    private fun progressed(next: Int) {
+        stage = next
+        val snapshot = published?.copy(stage = next) ?: return
+        listeners.forEach { it(snapshot) }
+    }
+
+    private class Host(
+        private val service: LibreVpnService,
+        private val profile: Profile,
+        private val onLost: (Host) -> Unit,
+        private val onProgress: (Int) -> Unit,
+    ) : EngineHost {
+        override fun progress(stage: Int) = onProgress(stage)
+
         var established = false
+            private set
+        var address: String? = null
+            private set
+        var apps: List<String> = emptyList()
             private set
 
         override fun establish(params: NetworkParams): Int {
@@ -336,10 +479,14 @@ class TunnelController private constructor(private val context: Context) {
             builder.setBlocking(true)
             val descriptor = builder.establish() ?: throw EngineException("tun_creation_failed")
             established = true
+            address = effective.addresses.joinToString(", ") { it.address }
+            apps = effective.includedApps.toList()
             return descriptor.detachFd()
         }
 
         override fun protect(socketFd: Int): Boolean = service.protect(socketFd)
+
+        override fun lost() = onLost(this)
 
         private fun addIfInstalled(add: () -> Unit): Boolean = try {
             add()
@@ -351,6 +498,11 @@ class TunnelController private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "LibreVpn/Controller"
+        // Nobody answered, or the other end did not finish: a later attempt may well succeed.
+        private val WORTH_RETRYING = setOf("n3iwf_no_answer", "n3iwf_no_session")
+        private const val RECONNECT_FIRST_MILLIS = 3_000L
+        private const val RECONNECT_MAX_MILLIS = 60_000L
+        private const val MAX_LABEL = 40
 
         // Holds the application context only.
         @SuppressLint("StaticFieldLeak")
