@@ -10,6 +10,10 @@
 
 The GPL-2.0 `wireguard-tools` that wireguard-android also builds is **not** included.
 
+## strongSwan edition (planned)
+
+strongSwan is not part of this repository. A separate edition that links it will be distributed under the GPL, because strongSwan is GPL-2.0-or-later. With an IKEv2 implementation other than strongSwan, a non-GPL form is possible. See [Licensing](README.md#licensing).
+
 ## Licensing rule for contributions
 
 GPL and AGPL code is not accepted, including code rewritten by following a GPL source.

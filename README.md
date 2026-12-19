@@ -27,7 +27,7 @@ Where this is heading: in a world after 5G, making a phone call, or running your
 - **Managed first.** The app reads Android managed configurations (AppConfig). Push the configuration from your MDM and set the app as the always-on VPN; the user types nothing.
 - **Several protocols, one app.** WireGuard first, then IKEv2, OpenVPN and OpenConnect. One tunnel is active at a time.
 - **Embeddable.** The tunnel code is a native library with no UI dependency. The UI is an Expo (React Native) app.
-- **Permissive licensing.** No GPL code is included.
+- **Permissive licensing.** This repository is Apache-2.0 and includes no GPL code. See [Licensing](#licensing) for the planned strongSwan edition.
 
 ## Layout
 
@@ -61,6 +61,12 @@ On a throwaway emulator without accounts (the test makes its own app the device 
 ```sh
 SERIAL=emulator-5554 e2e/run.sh app/android/app/build/outputs/apk/release/app-release.apk
 ```
+
+## Licensing
+
+- **This repository** is Apache-2.0. It includes no GPL code.
+- **An edition that includes strongSwan** (planned, not available yet) will be distributed under the GPL, as a separate edition. **strongSwan is the reason**: it is licensed under GPL-2.0-or-later, and linking it, even unmodified, puts the whole app under the GPL. Whether to use that edition is your choice.
+- **A non-GPL form is possible with another IKEv2 implementation.** If you can provide an IKEv2 implementation other than strongSwan, under terms that allow it, we can offer those features under a license other than the GPL.
 
 ## Trademarks
 
