@@ -72,6 +72,8 @@ class TunnelController private constructor(private val context: Context) {
     private var session: Engine.Session? = null
     private var state = TunnelState.DISCONNECTED
     private var error: String? = null
+    /** The last import failure. It is about the file the person picked, so a refresh must not drop it. */
+    private var importFailure: String? = null
     private var needsPermission = false
     private var current: Host? = null
     private var connectedSince = 0L
@@ -143,6 +145,7 @@ class TunnelController private constructor(private val context: Context) {
                 if (problem != null) {
                     Log.w(TAG, "Import rejected: $problem")
                     error = problem
+                    importFailure = problem
                 } else {
                     save(stored.copy(userProfiles = stored.userProfiles.filter { it.name != profile.name } + profile))
                     error = null
@@ -150,6 +153,7 @@ class TunnelController private constructor(private val context: Context) {
             } catch (e: Exception) {
                 Log.e(TAG, "Could not import a profile: ${e.javaClass.simpleName}")
                 error = "internal_error"
+                importFailure = error
             }
             done(publish())
         }
@@ -185,6 +189,7 @@ class TunnelController private constructor(private val context: Context) {
     fun importFailed(code: String, done: (Snapshot) -> Unit = {}) {
         worker.execute {
             error = code
+            importFailure = code
             done(publish())
         }
     }
@@ -243,8 +248,8 @@ class TunnelController private constructor(private val context: Context) {
                 error = action.reason
             }
             Action.Keep -> {
-                // Drop errors about a configuration that is no longer there.
-                if (session == null && profiles().isEmpty()) {
+                // Drop errors about a configuration that is no longer there, but not a failed import.
+                if (session == null && profiles().isEmpty() && (error == null || error != importFailure)) {
                     state = TunnelState.DISCONNECTED
                     error = null
                 }
