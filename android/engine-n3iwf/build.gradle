@@ -1,7 +1,7 @@
 apply plugin: "com.android.library"
 apply plugin: "org.jetbrains.kotlin.android"
 
-def ndk = rootProject.findProperty("ndkVersion") ?: "27.1.12297006"
+def ndk = rootProject.findProperty("ndkVersion") ?: "28.2.13676358"
 def nativeLibs = layout.buildDirectory.dir("n3iwf/jniLibs")
 
 android {
