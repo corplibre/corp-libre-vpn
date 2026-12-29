@@ -41,14 +41,14 @@ Where this is heading: in a world after 5G, making a phone call, or running your
 
 ## Building
 
-Needs JDK 17, Node.js, and the Android SDK with NDK 27.1.12297006. The WireGuard build downloads Go (checksum verified).
+Needs JDK 17, Node.js, pnpm, and the Android SDK with NDK 27.1.12297006. The WireGuard build downloads Go (checksum verified).
 
 ```sh
 # unit tests of the native libraries
 cd android && ./gradlew testDebugUnitTest
 
 # the app
-cd app && npm ci && npx expo prebuild --platform android
+cd app && pnpm install --frozen-lockfile && pnpm exec expo prebuild --platform android
 cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
