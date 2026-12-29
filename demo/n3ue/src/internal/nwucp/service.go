@@ -180,7 +180,6 @@ func (s *Server) dispatcher(wg *sync.WaitGroup) {
 		if p := recover(); p != nil {
 			// Print stack for panic to log. Fatalf() will let program exit.
 			nwucpLog.Fatalf("panic: %v\n%s", p, string(debug.Stack()))
-			close(s.rcvEvtCh)
 		}
 		nwucpLog.Infof("NWUCP event dispatcher stopped")
 		wg.Done()
