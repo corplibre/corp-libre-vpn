@@ -5,7 +5,7 @@
 It stands on two pillars:
 
 - **MDM support.** Connections, certificates and policy are delivered as managed configurations. Working today with WireGuard. This also makes it an ordinary company VPN client: distribute it from your MDM to your staff, with no RCS or other platform of ours needed.
-- **IKEv2 support.** The way phones reach a carrier's network, with the device authenticated by certificate. In development; not in this repository yet.
+- **IKEv2 support.** The way phones reach a carrier's network, with the device authenticated by certificate. In development; the engine is in `demo/n3ue`, and builds that include it are for internal testing only (see [THIRD_PARTY.md](THIRD_PARTY.md)).
 
 Where this is heading: in a world after 5G, making a phone call, or running your own, should be something much closer to hand.
 
@@ -41,7 +41,7 @@ Where this is heading: in a world after 5G, making a phone call, or running your
 
 ## Building
 
-Needs JDK 17, Node.js, pnpm, and the Android SDK with NDK 27.1.12297006. The WireGuard build downloads Go (checksum verified).
+Needs JDK 17, Node.js, pnpm, and the Android SDK with NDK 28.2.13676358. The IKEv2 build also needs Go; the WireGuard build downloads its own (checksum verified).
 
 ```sh
 # unit tests of the native libraries
