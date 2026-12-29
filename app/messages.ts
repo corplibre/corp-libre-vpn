@@ -50,6 +50,7 @@ const en = {
   add: 'Add connection',
   more: 'More',
   about: 'About Corp Libre VPN',
+  licenses: 'Open-source licenses',
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -119,6 +120,7 @@ const ja: typeof en = {
   add: '接続を追加',
   more: 'その他',
   about: 'Corp Libre VPN について',
+  licenses: 'オープンソース ライセンス',
   save: '保存',
   cancel: 'キャンセル',
   fields: {

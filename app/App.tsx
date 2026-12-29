@@ -17,6 +17,7 @@ import { AddTunnel } from './AddTunnel';
 import { Button } from './Button';
 import { Hero } from './Hero';
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
+import { Licenses } from './Licenses';
 import { Menu, type Anchor, type MenuItem } from './Menu';
 import { Progress } from './Progress';
 import { messages as m, describe, explain } from './messages';
@@ -47,6 +48,7 @@ export default function App() {
 
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
+  const [licenses, setLicenses] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   // A menu opens from whatever was pressed.
   const openMenu = (event: GestureResponderEvent, items: MenuItem[]) =>
@@ -145,6 +147,7 @@ export default function App() {
                   ? [{ label: `${m.add}  ›`, onPress: () => setMenu([{ label: m.add }, ...sources]) }]
                   : []),
                 { label: m.about, separated: true, onPress: () => void Linking.openURL(PROJECT_URL) },
+                { label: m.licenses, onPress: () => setLicenses(true) },
               ])
             }
           >
@@ -153,6 +156,7 @@ export default function App() {
         )}
       </View>
       <Menu items={menu} anchor={anchor} onClose={() => setMenu(null)} />
+      <Licenses visible={licenses} title={m.licenses} close={m.close} onClose={() => setLicenses(false)} />
 
       {!form && main && (
         <Hero
