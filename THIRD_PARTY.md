@@ -11,6 +11,8 @@
 | Go | BSD-3-Clause | build time; runtime linked into `libwg-go.so` | Patched to use the boot time clock (patch from wireguard-android). |
 | [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) | Google terms (not open source) | `app/modules/libre-tunnel` | QR setup. Play services shows the scanning screen, so the app asks for no camera permission. |
 
+Full license texts of everything compiled into the native libraries: [`THIRD_PARTY_LICENSES.txt`](THIRD_PARTY_LICENSES.txt), also shown in the app (menu, "Open-source licenses"). Regenerate with `node scripts/licenses.mjs`.
+
 The GPL-2.0 `wireguard-tools` that wireguard-android also builds is **not** included.
 
 ## strongSwan edition (planned)
