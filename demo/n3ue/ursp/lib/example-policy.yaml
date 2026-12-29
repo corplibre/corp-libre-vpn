@@ -1,0 +1,22 @@
+# URSP rules the PCF delivers. Test network 001/01.
+# Lower precedence value = higher priority. Change upsc when rules change.
+plmn: {mcc: "001", mnc: "01"}
+upsc: 1
+default:
+  # Calls and messages: anything for the IMS core goes to the ims DNN,
+  # whichever application or system component sends it.
+  - precedence: 10
+    traffic:
+      ipv4: ["172.22.0.0/24"]
+    routes:
+      - {precedence: 1, snssai: {sst: 1, sd: "010203"}, dnn: ims, pduSessionType: 1}
+  - precedence: 20
+    traffic:
+      connectionCapabilities: [ims]
+    routes:
+      - {precedence: 1, snssai: {sst: 1, sd: "010203"}, dnn: ims, pduSessionType: 1}
+  - precedence: 255
+    traffic:
+      matchAll: true
+    routes:
+      - {precedence: 1, snssai: {sst: 1, sd: "010203"}, dnn: internet, pduSessionType: 1}
