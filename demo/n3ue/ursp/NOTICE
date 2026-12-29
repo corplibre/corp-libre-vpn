@@ -1,0 +1,12 @@
+URSP for free5GC — NOTICE
+
+Copyright 2026 corp-libre
+
+This library was written for changes to the following Apache-2.0 projects (only n3iwue is in this repository):
+  free5GC PCF   https://github.com/free5gc/pcf     (commit eb57557, free5GC v4.3.0)
+  free5GC AMF   https://github.com/free5gc/amf     (commit 9fc0ac3, free5GC v4.3.0)
+  n3iwue        https://github.com/free5gc/n3iwue  (commit c512b77)
+
+lib/ is new code under the Apache License 2.0. It depends on gopkg.in/yaml.v2.
+The message formats follow 3GPP TS 24.501 (annex D) and TS 24.526; service
+procedures follow TS 23.502 and TS 29.525. No 3GPP text is reproduced.
